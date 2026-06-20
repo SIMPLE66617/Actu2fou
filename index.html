@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actu2Fou — L'info de ta ville</title>
+  <meta name="description" content="Actu2Fou — toute l'actualité locale de votre ville : événements, commerces, sport, mairie et éducation." />
+  <meta property="og:title" content="Actu2Fou — L'info de ta ville" />
+  <meta property="og:description" content="Toute l'actualité locale de votre ville, mise à jour régulièrement." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&amp;q=80" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Crect x='4' y='1' width='22' height='36' rx='3' fill='%231a1a1a' stroke='%23cc0000' stroke-width='2'/%3E%3Cpath d='M19 26 L27 17 L29.5 19.5 L21.5 28.5 Z' fill='%23cc0000'/%3E%3C/svg%3E" />
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKENS — modifie ici pour changer tout le site
+       ═══════════════════════════════════════════ */
+    :root {
+      --black:      #0a0a0a;
+      --deep:       #1a1a1a;
+      --grey:       #2c2c2c;
+      --mid:        #888;
+      --light:      #f0f0f0;
+      --white:      #ffffff;
+      --red:        #cc0000;
+      --red-hover:  #a80000;
+      --radius:     10px;
+      --radius-sm:  6px;
+      --font-title: Georgia, 'Times New Roman', serif;
+      --font-body:  'Helvetica Neue', Arial, system-ui, sans-serif;
+      --shadow:     0 2px 12px rgba(0,0,0,0.18);
+      --shadow-lg:  0 6px 28px rgba(0,0,0,0.28);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--light);
+      color: var(--black);
+      font-family: var(--font-body);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessibilité : focus clavier toujours visible */
+    *:focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Respect des préférences "réduire les animations" */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto !important; }
+    }
+
+    /* ═══════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════ */
+    header {
+      background: var(--black);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 8px;
+      border-bottom: 2px solid var(--red);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Le carnet — référence discrète, jamais nommée */
+    .notebook-icon {
+      width: 32px;
+      height: 38px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .notebook-icon svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 4px rgba(204,0,0,0.5));
+    }
+
+    .logo-text {
+      font-family: var(--font-title);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .logo-text span {
+      color: var(--red);
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      color: var(--mid);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 2px;
+      font-family: var(--font-body);
+    }
+
+    .header-date {
+      font-size: 10px;
+      color: var(--mid);
+      text-align: right;
+      font-family: var(--font-body);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVIGATION TABS
+       ═══════════════════════════════════════════ */
+    nav {
+      display: flex;
+      background: var(--deep);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      background: none;
+      border: none;
+      color: var(--mid);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; right: 50%;
+      height: 3px;
+      background: var(--red);
+      transition: left 0.25s ease, right 0.25s ease;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--white);
+    }
+    .tab-btn.active::after {
+      left: 12%; right: 12%;
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTIONS / TABS CONTENT
+       ═══════════════════════════════════════════ */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════
+       SEARCH TAB
+       ═══════════════════════════════════════════ */
+    #tab-search {
+      padding: 20px 16px;
+    }
+
+    .search-hero {
+      background: var(--black);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--red);
+      position: relative;
+      overflow: hidden;
+    }
+    .search-hero::before {
+      content: '✒';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 42px;
+      opacity: 0.07;
+    }
+    .search-hero h2 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .search-hero p {
+      font-size: 12px;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 48px 14px 16px;
+      border: 2px solid var(--black);
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-family: var(--font-body);
+      background: var(--white);
+      color: var(--black);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--red);
+    }
+    .search-input::placeholder { color: #aaa; }
+    .search-btn {
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      background: var(--red);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .search-btn:active { background: var(--red-hover); }
+    .search-btn svg { width: 18px; height: 18px; fill: var(--white); }
+
+    .search-tags h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--mid);
+      margin-bottom: 10px;
+      font-family: var(--font-body);
+    }
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag {
+      background: var(--white);
+      border: 1.5px solid #ddd;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--black);
+      font-family: var(--font-body);
+      transition: all 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tag:active, .tag.selected {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .search-results {
+      margin-top: 20px;
+      display: none;
+    }
+    .search-results.visible { display: block; }
+    .search-results h3 {
+      font-family: var(--font-title);
+      font-size: 15px;
+      color: var(--black);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--red);
+    }
+    .result-item {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .result-item:active { transform: scale(0.98); }
+    .result-thumb {
+      width: 60px; height: 60px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #ddd;
+    }
+    .result-info h4 {
+      font-family: var(--font-title);
+      font-size: 14px;
+      color: var(--red);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .result-info p { font-size: 12px; color: var(--mid); }
+
+    /* ═══════════════════════════════════════════
+       ACTU TAB — BREAKING BANNER
+       Marquee en boucle infinie réelle (indépendante
+       de la longueur du texte — corrige l'ancien bug
+       où l'animation était calée sur un % fixe)
+       ═══════════════════════════════════════════ */
+    .breaking-bar {
+      background: var(--red);
+      padding: 8px 0 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .breaking-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: var(--black);
+      padding: 3px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .breaking-viewport {
+      overflow: hidden;
+      flex: 1;
+    }
+    .breaking-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 16s linear infinite;
+    }
+    .breaking-track span {
+      font-size: 12px;
+      color: var(--white);
+      font-weight: 500;
+      white-space: nowrap;
+      padding-right: 56px;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ═══════════════════════════════════════════
+       ARTICLE CARDS FEED
+       ═══════════════════════════════════════════ */
+    #tab-actu {
+      padding: 0 0 24px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 10px;
+    }
+    .section-label span {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--mid);
+      font-family: var(--font-body);
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #ddd;
+    }
+
+    /* CARTE HERO — premier article */
+    .article-hero {
+      margin: 0 16px 16px;
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .article-hero:active {
+      transform: scale(0.985);
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-img-wrap {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+    .hero-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .article-hero:hover .hero-img-wrap img { transform: scale(1.04); }
+
+    .hero-badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 4px 9px;
+      border-radius: 3px;
+    }
+    /* ✒ plume discrète sur les images — clé du design */
+    .hero-quill {
+      position: absolute;
+      bottom: 10px; right: 12px;
+      font-size: 18px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .hero-body {
+      padding: 14px 14px 16px;
+    }
+    .hero-body h2 {
+      font-family: var(--font-title);
+      font-size: 20px;
+      color: var(--red);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .hero-body p {
+      font-size: 13px;
+      color: #444;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-date {
+      font-size: 11px;
+      color: var(--mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* CARTE STANDARD */
+    .articles-list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .article-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .article-card:active { transform: scale(0.985); }
+
+    .card-img-wrap {
+      position: relative;
+      height: 160px;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .article-card:hover .card-img-wrap img { transform: scale(1.04); }
+
+    .card-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+    .card-quill {
+      position: absolute;
+      bottom: 8px; right: 10px;
+      font-size: 15px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 13px 14px 14px;
+    }
+    .card-body h3 {
+      font-family: var(--font-title);
+      font-size: 16px;
+      color: var(--red);
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .card-body p {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.55;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-date {
+      font-size: 11px;
+      color: var(--mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* BOUTON LIRE L'ARTICLE */
+    .btn-read {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-read:active { background: var(--red); }
+
+    /* ═══════════════════════════════════════════
+       DIVIDER AVEC PLUME
+       ═══════════════════════════════════════════ */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px 16px;
+      color: #ccc;
+      font-size: 16px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e0e0e0;
+    }
+
+    /* ═══════════════════════════════════════════
+       TOAST MODAL (lecture article)
+       ═══════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: var(--white);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 0 0 40px;
+      animation: slideUp 0.3s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .modal-handle {
+      width: 40px; height: 4px;
+      background: #ddd;
+      border-radius: 4px;
+      margin: 12px auto 0;
+    }
+    .modal-img {
+      width: 100%; height: 180px;
+      object-fit: cover;
+      margin-top: 12px;
+    }
+    .modal-content {
+      padding: 16px 18px;
+    }
+    .modal-badge {
+      display: inline-block;
+      background: var(--red);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-family: var(--font-title);
+      font-size: 22px;
+      color: var(--red);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .modal-date {
+      font-size: 11px;
+      color: var(--mid);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .modal-body {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.75;
+    }
+    .modal-body p { margin-bottom: 14px; }
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      border-radius: 50%;
+      width: 32px; height: 32px;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .modal-wrap { position: relative; }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════ */
+    footer {
+      background: var(--black);
+      color: var(--mid);
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 11px;
+      line-height: 1.8;
+      border-top: 2px solid var(--red);
+    }
+    footer strong { color: var(--white); }
+    footer .quill-footer {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+      opacity: 0.4;
+    }
+    /* petite touche discrète à côté de la plume */
+    .apple-mark {
+      width: 13px;
+      height: 13px;
+      fill: var(--mid);
+      opacity: 0.7;
+      margin-left: 6px;
+      vertical-align: -2px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════
+     HEADER
+     ════════════════════════════ -->
+<header>
+  <div class="header-top">
+    <div class="logo">
+      <!-- Le carnet noir — silhouette reconnaissable, jamais nommée -->
+      <div class="notebook-icon" aria-hidden="true">
+        <svg viewBox="0 0 32 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="1" width="22" height="36" rx="2" fill="#1a1a1a" stroke="#cc0000" stroke-width="1.5"/>
+          <rect x="2" y="6" width="4" height="4" rx="1" fill="#cc0000"/>
+          <rect x="2" y="14" width="4" height="4" rx="1" fill="#cc0000"/>
+          <rect x="2" y="22" width="4" height="4" rx="1" fill="#cc0000"/>
+          <rect x="2" y="30" width="4" height="4" rx="1" fill="#cc0000"/>
+          <line x1="10" y1="10" x2="22" y2="10" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="10" y1="15" x2="22" y2="15" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="10" y1="20" x2="18" y2="20" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- plume stylisée -->
+          <path d="M20 25 L27 18 L29 20 L22 28 Z" fill="#cc0000" opacity="0.9"/>
+          <path d="M20 25 L22 28 L21 30 Z" fill="#888"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Actu<span>2</span>Fou</div>
+        <div class="logo-sub">L'info de ta ville</div>
+      </div>
+    </div>
+    <div class="header-date" id="live-date">Chargement...</div>
+  </div>
+
+  <nav role="tablist">
+    <button id="tabbtn-actu" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-actu" onclick="switchTab('actu', this)">📰 Actu2Fou</button>
+    <button id="tabbtn-search" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-search" onclick="switchTab('search', this)">🔍 Recherche</button>
+  </nav>
+</header>
+
+<!-- ════════════════════════════
+     ONGLET ACTU
+     ════════════════════════════ -->
+<section id="tab-actu" class="tab-content active" role="tabpanel" aria-labelledby="tabbtn-actu" tabindex="0">
+
+  <!-- Bandeau breaking : texte dupliqué deux fois pour une boucle infinie parfaite -->
+  <div class="breaking-bar">
+    <span class="breaking-label">En direct</span>
+    <div class="breaking-viewport">
+      <div class="breaking-track">
+        <span>Bienvenue sur Actu2Fou — le fil d'info de votre ville — Retrouvez toute l'actualité locale ici</span>
+        <span aria-hidden="true">Bienvenue sur Actu2Fou — le fil d'info de votre ville — Retrouvez toute l'actualité locale ici</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label"><span>À la une</span></div>
+
+  <!-- ⚙️ Généré automatiquement depuis le tableau ARTICLES — ne pas modifier ici -->
+  <div id="feed-hero"></div>
+
+  <div class="divider" aria-hidden="true">✒</div>
+
+  <!-- ⚙️ Généré automatiquement depuis le tableau ARTICLES — ne pas modifier ici -->
+  <div class="articles-list" id="feed-list"></div>
+
+  <footer>
+    <span class="quill-footer" aria-hidden="true">✒<svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.3 6.6c-.5-1-1.6-1.7-2.8-1.7-.2 0-.5 0-.7.1.3 1.4 1.5 2.4 2.9 2.4h.1c.2-.3.4-.6.5-.8zM12 7.6c-3.4 0-6.1 2.7-6.1 6.6 0 3.7 2.6 7.4 4.9 7.4.8 0 1.2-.3 2-.3.8 0 1.3.3 2.1.3 2.2 0 4.9-3.7 4.9-7.4 0-1.7-.6-3-1.5-4-.9-.3-1.9.1-2.5.6-.5.4-1 .8-1.7.8s-1.2-.4-1.7-.8c-.5-.4-1-.6-1.5-.6-.3 0-.6.1-.9.1z"/></svg></span>
+    <strong>Actu2Fou</strong><br>
+    L'information locale à portée de main<br>
+    © <span id="footer-year"></span> — Tous droits réservés
+  </footer>
+
+</section><!-- /tab-actu -->
+
+<!-- ════════════════════════════
+     ONGLET RECHERCHE
+     ════════════════════════════ -->
+<section id="tab-search" class="tab-content" role="tabpanel" aria-labelledby="tabbtn-search" tabindex="0">
+  <div style="padding: 20px 16px;">
+
+    <div class="search-hero">
+      <h2>Rechercher une info</h2>
+      <p>Cherchez parmi tous les articles publiés sur Actu2Fou</p>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="search-input"
+        id="search-input"
+        placeholder="Rechercher un article…"
+        autocomplete="off"
+        oninput="doSearch(this.value)"
+      />
+      <button class="search-btn" type="button" aria-label="Rechercher" onclick="doSearch(document.getElementById('search-input').value)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35m0 0A7 7 0 1 0 6.5 6.5a7 7 0 0 0 9.15 9.15z" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="search-tags">
+      <h3>Thèmes populaires</h3>
+      <div class="tags-list">
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, 'Événement')" onkeydown="if(event.key==='Enter'){filterTag(this,'Événement')}">Événements</span>
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, 'Commerce')" onkeydown="if(event.key==='Enter'){filterTag(this,'Commerce')}">Commerces</span>
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, 'Sport')" onkeydown="if(event.key==='Enter'){filterTag(this,'Sport')}">Sport</span>
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, 'Mairie')" onkeydown="if(event.key==='Enter'){filterTag(this,'Mairie')}">Mairie</span>
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, 'Éducation')" onkeydown="if(event.key==='Enter'){filterTag(this,'Éducation')}">Éducation</span>
+        <span class="tag" role="button" tabindex="0" onclick="filterTag(this, '')" onkeydown="if(event.key==='Enter'){filterTag(this,'')}">Tout</span>
+      </div>
+    </div>
+
+    <div class="search-results" id="search-results">
+      <h3 id="search-count">Résultats</h3>
+      <div id="results-list"></div>
+    </div>
+
+  </div>
+</section><!-- /tab-search -->
+
+<!-- ════════════════════════════
+     MODAL ARTICLE COMPLET
+     ════════════════════════════ -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)" aria-hidden="true">
+  <div class="modal-wrap" style="width:100%">
+    <div class="modal-sheet" id="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <div class="modal-handle"></div>
+      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Fermer l'article" onclick="closeModal(null)">✕</button>
+      <img class="modal-img" id="modal-img" src="" alt="" />
+      <div class="modal-content">
+        <span class="modal-badge" id="modal-badge"></span>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <div class="modal-date" id="modal-date"></div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════
+     DONNÉES DES ARTICLES
+     💡 C'EST LA SEULE CHOSE À MODIFIER POUR GÉRER VOS ARTICLES.
+     La carte "à la une", la liste, et la recherche sont TOUTES
+     générées automatiquement à partir de ce tableau : plus besoin
+     de toucher au HTML ni de dupliquer quoi que ce soit.
+
+     Pour AJOUTER un article : copiez-collez un bloc { ... },
+     donnez-lui un "id" qui n'existe pas encore (ex: 5, 6, 7…),
+     et placez-le où vous voulez dans le tableau — le premier élément
+     du tableau est toujours celui affiché "à la une".
+     ════════════════════════════ -->
+<script>
+// ════════════════════════════════════════════════════════
+//  📋 ARTICLES — AJOUTEZ / MODIFIEZ VOS ARTICLES ICI UNIQUEMENT
+// ════════════════════════════════════════════════════════
+const ARTICLES = [
+  {
+    id: 0,
+    badge:  "Événement",
+    titre:  "La grande fête de quartier revient cet été au cœur de la ville",
+    desc:   "Des centaines d'habitants attendus pour cette journée conviviale organisée par les associations locales. Animations, concerts et marché artisanal au programme.",
+    date:   "18 juin 2026",
+    image:  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
+    corps:  `<p>La fête de quartier annuelle est de retour ! Organisée par les associations locales, cette journée promet d'être mémorable avec des animations pour tous les âges.</p>
+             <p>Au programme : marché d'artisans locaux de 10h à 18h, concerts en plein air à partir de 14h, ateliers pour les enfants et repas partagé en soirée.</p>
+             <p>L'entrée est libre et gratuite. Les habitants sont invités à apporter un plat à partager pour le repas communautaire du soir.</p>`
+  },
+  {
+    id: 1,
+    badge:  "Commerce",
+    titre:  "Un nouveau restaurant ouvre ses portes rue principale",
+    desc:   "La famille Durand ouvre enfin son restaurant de cuisine traditionnelle tant attendu.",
+    date:   "15 juin 2026",
+    image:  "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80",
+    corps:  `<p>C'est avec émotion que la famille Durand a inauguré son restaurant "Chez Nous" rue principale vendredi dernier, en présence de nombreux habitants.</p>
+             <p>Au menu : cuisine de terroir, produits locaux et recettes familiales transmises de génération en génération. Le restaurant est ouvert du mardi au dimanche, midi et soir.</p>
+             <p>Réservation conseillée les week-ends au vu du succès rencontré dès l'ouverture.</p>`
+  },
+  {
+    id: 2,
+    badge:  "Sport",
+    titre:  "Le club de foot local remporte le championnat régional",
+    desc:   "Après une saison exceptionnelle, l'AS Ville a décroché le titre régional dimanche soir.",
+    date:   "12 juin 2026",
+    image:  "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=80",
+    corps:  `<p>Quelle saison ! L'équipe première de l'AS Ville a décroché dimanche soir le titre de champion régional après une victoire éclatante 3-1 contre leurs rivaux.</p>
+             <p>L'ensemble de la ville a célébré cette victoire dans une ambiance festive. Le maire a félicité l'équipe et son entraîneur pour cette performance historique.</p>
+             <p>Une réception officielle est prévue la semaine prochaine à la mairie pour honorer les joueurs.</p>`
+  },
+  {
+    id: 3,
+    badge:  "Mairie",
+    titre:  "Le conseil municipal vote pour la rénovation du parc central",
+    desc:   "Les élus ont approuvé un budget de travaux pour rénover entièrement le parc.",
+    date:   "10 juin 2026",
+    image:  "https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&q=80",
+    corps:  `<p>Lors de la séance du conseil municipal de lundi, les élus ont voté à l'unanimité pour la rénovation complète du parc central, vieux de plus de 30 ans.</p>
+             <p>Les travaux comprennent la réfection des allées, l'installation de nouveaux équipements de jeux, la création d'une zone de détente et la plantation de nouveaux arbres.</p>
+             <p>Le chantier débutera début octobre pour une livraison prévue au printemps 2027. Le parc restera partiellement accessible pendant les travaux.</p>`
+  },
+  {
+    id: 4,
+    badge:  "Éducation",
+    titre:  "L'école primaire organise sa kermesse annuelle",
+    desc:   "Parents et enfants sont invités ce samedi pour la kermesse de fin d'année.",
+    date:   "8 juin 2026",
+    image:  "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=600&q=80",
+    corps:  `<p>La traditionnelle kermesse de l'école primaire Jules Ferry aura lieu ce samedi de 10h à 18h dans la cour de l'école, ouverte à tous.</p>
+             <p>Au programme : stands de jeux, spectacle de danse des élèves à 14h30, vente de gâteaux faits maison par les parents et tombola avec de nombreux lots à gagner.</p>
+             <p>L'entrée est gratuite. Les bénéfices serviront à financer le voyage scolaire de fin d'année pour les classes de CM1 et CM2.</p>`
+  }
+];
+
+// ════════════════════════════════════════════════════════
+//  SÉCURITÉ — échappe le texte avant de l'insérer en HTML
+//  (protège contre toute casse d'affichage ou XSS si jamais
+//  un champ contient '<', '&', des guillemets, etc.)
+//  ⚠️ "corps" reste volontairement en HTML brut : c'est le seul
+//  champ destiné à contenir du HTML, et il ne doit JAMAIS être
+//  rempli avec du contenu venant d'un visiteur du site.
+// ════════════════════════════════════════════════════════
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// ════════════════════════════════════════════════════════
+//  GÉNÉRATION DES CARTES (source unique : ARTICLES)
+// ════════════════════════════════════════════════════════
+function heroCardHTML(a) {
+  return `
+    <article class="article-hero" tabindex="0" role="button" aria-label="Lire l'article : ${escapeHtml(a.titre)}"
+      onclick="openModal(${a.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal(${a.id})}">
+      <div class="hero-img-wrap">
+        <img src="${escapeHtml(a.image)}" alt="${escapeHtml(a.titre)}" loading="lazy" />
+        <span class="hero-badge">${escapeHtml(a.badge)}</span>
+        <span class="hero-quill" aria-hidden="true">✒</span>
+      </div>
+      <div class="hero-body">
+        <h2>${escapeHtml(a.titre)}</h2>
+        <p>${escapeHtml(a.desc)}</p>
+        <div class="hero-meta">
+          <span class="hero-date">${escapeHtml(a.date)}</span>
+          <button class="btn-read" type="button" onclick="event.stopPropagation(); openModal(${a.id})">Lire l'article</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function cardHTML(a) {
+  return `
+    <article class="article-card" tabindex="0" role="button" aria-label="Lire l'article : ${escapeHtml(a.titre)}"
+      onclick="openModal(${a.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal(${a.id})}">
+      <div class="card-img-wrap">
+        <img src="${escapeHtml(a.image)}" alt="${escapeHtml(a.titre)}" loading="lazy" />
+        <span class="card-badge">${escapeHtml(a.badge)}</span>
+        <span class="card-quill" aria-hidden="true">✒</span>
+      </div>
+      <div class="card-body">
+        <h3>${escapeHtml(a.titre)}</h3>
+        <p>${escapeHtml(a.desc)}</p>
+        <div class="card-footer">
+          <span class="card-date">${escapeHtml(a.date)}</span>
+          <button class="btn-read" type="button" onclick="event.stopPropagation(); openModal(${a.id})">Lire l'article</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderFeed() {
+  const heroEl = document.getElementById('feed-hero');
+  const listEl = document.getElementById('feed-list');
+  if (ARTICLES.length === 0) {
+    heroEl.innerHTML = '';
+    listEl.innerHTML = '<p style="padding:20px;color:#888;">Aucun article pour le moment.</p>';
+    return;
+  }
+  heroEl.innerHTML = heroCardHTML(ARTICLES[0]);
+  listEl.innerHTML = ARTICLES.slice(1).map(cardHTML).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach((s) => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
+  });
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+}
+
+// ════════════════════════════════════════════════════════
+//  DATE EN DIRECT
+// ════════════════════════════════════════════════════════
+function updateDate() {
+  const now = new Date();
+  const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+  document.getElementById('live-date').textContent =
+    now.toLocaleDateString('fr-FR', opts).toUpperCase();
+}
+
+// ════════════════════════════════════════════════════════
+//  MODAL — avec gestion du focus (accessibilité) et Échap
+// ════════════════════════════════════════════════════════
+let lastFocusedEl = null;
+
+function openModal(id) {
+  const a = ARTICLES.find((x) => x.id === id); // recherche par id, jamais par index
+  if (!a) return;
+  lastFocusedEl = document.activeElement;
+  document.getElementById('modal-img').src = a.image;
+  document.getElementById('modal-img').alt = a.titre;
+  document.getElementById('modal-badge').textContent = a.badge;
+  document.getElementById('modal-title').textContent = a.titre;
+  document.getElementById('modal-date').textContent = a.date;
+  document.getElementById('modal-body').innerHTML = a.corps; // contenu rédigé par vous uniquement
+  const modal = document.getElementById('modal');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('modal-close-btn').focus();
+}
+
+function closeModal(e) {
+  const modal = document.getElementById('modal');
+  if (e && e.target !== modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (lastFocusedEl) lastFocusedEl.focus();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('modal').classList.contains('open')) {
+    closeModal(null);
+  }
+});
+
+// ════════════════════════════════════════════════════════
+//  RECHERCHE
+// ════════════════════════════════════════════════════════
+let activeTag = '';
+let tagSelected = false; // distingue "aucun tag choisi" de "Tout" cliqué explicitement
+
+function doSearch(query) {
+  const q = query.trim().toLowerCase();
+  const results = ARTICLES.filter((a) => {
+    const matchQuery = !q || a.titre.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.badge.toLowerCase().includes(q);
+    const matchTag = !activeTag || a.badge === activeTag;
+    return matchQuery && matchTag;
+  });
+  renderResults(results, Boolean(q) || tagSelected);
+}
+
+function filterTag(el, tag) {
+  document.querySelectorAll('.tag').forEach((t) => t.classList.remove('selected'));
+  el.classList.add('selected');
+  activeTag = tag;
+  tagSelected = true;
+  doSearch(document.getElementById('search-input').value);
+}
+
+function renderResults(results, show) {
+  const container = document.getElementById('search-results');
+  const list = document.getElementById('results-list');
+  const count = document.getElementById('search-count');
+  if (!show) { container.classList.remove('visible'); return; }
+  container.classList.add('visible');
+  count.textContent = results.length + ' résultat' + (results.length > 1 ? 's' : '');
+  if (results.length === 0) {
+    list.innerHTML = '<p style="color:#888;font-size:14px;padding:12px 0;">Aucun article trouvé. Essayez un autre terme.</p>';
+    return;
+  }
+  list.innerHTML = results.map((a) => `
+    <div class="result-item" tabindex="0" role="button" aria-label="Lire l'article : ${escapeHtml(a.titre)}"
+      onclick="openModal(${a.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal(${a.id})}">
+      <img class="result-thumb" src="${escapeHtml(a.image)}" alt="${escapeHtml(a.titre)}" loading="lazy" />
+      <div class="result-info">
+        <h4>${escapeHtml(a.titre)}</h4>
+        <p>${escapeHtml(a.badge)} · ${escapeHtml(a.date)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  INITIALISATION
+// ════════════════════════════════════════════════════════
+document.getElementById('footer-year').textContent = new Date().getFullYear();
+updateDate();
+renderFeed();
+</script>
+</body>
+</html>
